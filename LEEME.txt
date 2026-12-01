@@ -1,0 +1,37 @@
+SISTEMA DE ESTACIONAMIENTO - LEEME
+==================================
+
+USUARIOS DE EJEMPLO (cámbialos después de probar)
+  admin   / admin123    -> administrador (todo: tickets, cobros, dashboard, PDF, clientes, portal de pago)
+  usuario / usuario123  -> pestañas Control de Vehículos, Clientes Frecuentes y Entradas / Salidas.
+                           No ve estadísticas, tarifas ni validador, y no puede borrar tickets.
+  Solo hay 2 roles: admin y usuario. Las cuentas viejas "cliente" y "recepcion" pasan a ser "usuario".
+
+BASE DE DATOS (importar en phpMyAdmin -> clic en estacionamiento_db -> pestaña "Importar")
+  * Instalación nueva (no tienes la base):  sql/estacionamiento.sql
+  * Ya tienes estacionamiento_db con datos: sql/actualizacion.sql  (no borra nada; crea el usuario "usuario")
+  Si no puedes entrar con "usuario", es porque falta importar sql/actualizacion.sql.
+
+CLIENTES FRECUENTES
+  1) El usuario (o admin) llena el alta: nombre, RFC, placa y tipo de vehículo. Se genera su código CLI-1001, ...
+  2) Se muestra su QR: se imprime o se descarga en PDF y se entrega al cliente.
+  3) En la pestaña "Entradas / Salidas":
+     - cliente fuera  -> el QR registra su ENTRADA (crea ticket TKT-xxxx con día y hora)
+     - cliente dentro -> el QR registra su SALIDA y el cobro
+     También se puede escribir el código a mano (CLI-1001).
+  4) Cada cliente tiene RFC y placa únicos (no se pueden repetir). Un cliente = un vehículo.
+  5) Descuento: en js/app.js busca DESCUENTO_FRECUENTE (0 = paga tarifa normal). Pon 10 para 10%.
+
+DÍA Y HORA
+  Entrada y salida se muestran como dd/mm/aaaa HH:MM en tabla, ticket, portal, historial, QR y PDF.
+
+ARCHIVOS NUEVOS
+  modulo_clientes.php, modulo_movimientos.php, guardar_cliente.php, obtener_clientes.php, movimiento_cliente.php,
+  reporte_clientes_pdf.php, sql/actualizacion.sql
+
+PESTAÑA ENTRADAS / SALIDAS
+  * Izquierda: lector de QR (cámara) o código escrito a mano:
+      - QR / código CLI-xxxx de cliente frecuente: entrada si está fuera; salida y cobro si está dentro.
+      - QR / folio TKT-xxxx de ticket (cliente no frecuente): registra su SALIDA y el cobro.
+        Si el ticket ya estaba cobrado lo avisa, y si el QR fue alterado lo rechaza.
+  * Derecha: entrada de clientes NO frecuentes: placa y tipo -> crea el ticket con día y hora.
